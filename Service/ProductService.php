@@ -26,8 +26,8 @@ namespace Service {
             echo "Todolist" . PHP_EOL;
             $products = $this->productRepository->findAll();
 
-            foreach ($products as $number => $value) {
-                echo "$number. " . $value->getProduct() . PHP_EOL;
+            foreach ($products as $value) {
+                echo $value->getId() . ". " . $value->getProduct() . PHP_EOL;
             }
         }
 

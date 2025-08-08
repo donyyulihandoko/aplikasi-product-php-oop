@@ -3,6 +3,7 @@
 namespace Repository {
 
     use Entity\Product;
+    use PDO;
 
     interface ProductRepository
     {
@@ -13,31 +14,56 @@ namespace Repository {
 
     class ProductRepositoryImpl implements ProductRepository
     {
-        // private array $product = array();
 
-        // testing
         public array $product = array();
+
+        private \PDO $connection;
+
+        public function __construct(\PDO $connection)
+        {
+            $this->connection = $connection;
+        }
 
         public function findAll(): array
         {
-            return $this->product;
+            $sql = "SELECT * FROM product";
+            $statement = $this->connection->query($sql);
+            $statement->execute();
+            $result = [];
+
+            foreach ($statement as $row) {
+                $product = new Product();
+                $product->setId($row['id']);
+                $product->setProduct($row['name']);
+
+                $result[] = $product;
+            }
+            return $result;
         }
 
         public function save(Product $product): void
         {
-            $number = sizeof($this->product) + 1;
-            $this->product[$number] = $product;
+            $sql = "INSERT INTO product(name) VALUES (?)";
+            $statement = $this->connection->prepare($sql);
+            $statement->execute([$product->getProduct()]);
         }
 
         public function remove(int $number): bool
         {
-            if ($number > sizeof($this->product)) return false;
+            // get id
+            $sql = "SELECT id FROM product WHERE id = ?";
+            $statement = $this->connection->prepare($sql);
+            $statement->execute([$number]);
 
-            for ($i = $number; $i < sizeof($this->product); $i++) {
-                $this->product[$i] = $this->product[$i + 1];
+            if ($statement->fetch()) {
+                $sql = "DELETE FROM product WHERE id = ?";
+                $statement = $this->connection->prepare($sql);
+                $statement->execute([$number]);
+
+                return true;
+            } else {
+                return false;
             }
-            unset($this->product[sizeof($this->product)]);
-            return true;
         }
     }
 }
